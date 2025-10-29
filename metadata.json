@@ -1,0 +1,5 @@
+{
+  "name": "TEDTRIS - final",
+  "description": "A complete, self-contained, and highly playable Tedtris game optimized for modern web browsers and touchscreens. It features a dark-mode aesthetic, hold and ghost piece mechanics, and full support for both keyboard and touchscreen controls.",
+  "requestFramePermissions": []
+}

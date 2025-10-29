@@ -1,0 +1,17 @@
+{
+  "short_name": "TEDTRIS",
+  "name": "TEDTRIS",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#38bdf8",
+  "background_color": "#0f172a",
+  "description": "A complete, self-contained, and highly playable Tedtris game optimized for modern web browsers and touchscreens. It features a dark-mode aesthetic, hold and ghost piece mechanics, and full support for both keyboard and touchscreen controls."
+}
