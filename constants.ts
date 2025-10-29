@@ -38,7 +38,6 @@ export const KEY = {
   DOWN: 'ArrowDown',
   UP: 'ArrowUp',
   SPACE: ' ',
-  C: 'c',
   X: 'x',
   Z: 'z',
   P: 'p',

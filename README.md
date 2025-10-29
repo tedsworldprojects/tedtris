@@ -7,7 +7,6 @@ A modern, responsive Tetris game built with React, TypeScript, and Tailwind CSS.
 - **Classic Tetris Gameplay**: Enjoy the timeless mechanics of piece movement, rotation, and line clearing.
 - **Modern Dark-Mode UI**: A sleek, dark aesthetic with vibrant cyan and orange accents for a polished look.
 - **Fully Responsive Design**: The layout seamlessly adapts to any screen size, from large desktop monitors to mobile phones.
-- **Hold Piece Mechanic**: Strategically save a piece for later use with the hold function.
 - **Ghost Piece**: A translucent "ghost" outline shows exactly where your current piece will land.
 - **Hard & Soft Drop**: Choose between slowly guiding your piece down (soft drop) or instantly slamming it into place (hard drop) for bonus points.
 - **Dynamic Scoring & Leveling**: The game speeds up and becomes more challenging for every 10 lines you clear.
@@ -34,7 +33,6 @@ TEDTRIS supports a full range of inputs for both keyboard and touchscreen users.
 | `↑` / `X`     | Rotate Clockwise          |
 | `Z`           | Rotate Counter-Clockwise  |
 | `Spacebar`    | Hard Drop                 |
-| `C`           | Hold Piece                |
 | `P`           | Pause / Resume Game       |
 | `I`           | Show Instructions         |
 
@@ -49,7 +47,6 @@ The game uses an intuitive gesture-based system on touch devices.
 | Swipe Left/Right | Move Piece              |
 | Drag Down        | Soft Drop               |
 | Flick Down       | Hard Drop               |
-| Swipe Up         | Hold Piece              |
 
 ## Game Mechanics
 

@@ -1,15 +1,16 @@
-const CACHE_NAME = 'tedtris-v2'; // Versioned cache name
+const CACHE_NAME = 'tedtris-v4'; // Versioned cache name
 const urlsToCache = [
-  '/',
-  '/index.html',
-  '/index.tsx',
-  '/App.tsx',
-  '/constants.ts',
-  '/types.ts',
-  '/utils.ts',
-  '/favicon.svg',
-  '/icon.svg',
-  '/manifest.json',
+  '.',
+  'index.html',
+  'index.css',
+  'index.tsx',
+  'App.tsx',
+  'constants.ts',
+  'types.ts',
+  'utils.ts',
+  'favicon.svg',
+  'icon.svg',
+  'manifest.json',
   // External assets
   'https://cdn.tailwindcss.com',
   'https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@400;700&display=swap',

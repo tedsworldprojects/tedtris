@@ -1,4 +1,5 @@
 
+
 export type Shape = number[][];
 export type Board = number[][];
 
@@ -12,7 +13,6 @@ export interface Piece {
 export interface Player {
   piece: Piece;
   nextPiece: Piece;
-  holdPiece: Piece | null;
   board: Board;
   score: number;
   lines: number;

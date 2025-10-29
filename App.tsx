@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { type Player, type Piece, type Board, GameState } from './types';
-import { COLS, ROWS, BLOCK_SIZE, COLORS, SHAPES, KEY, POINTS, LEVEL_UP_LINES } from './constants';
+import { COLS, ROWS, BLOCK_SIZE, COLORS, KEY, POINTS, LEVEL_UP_LINES } from './constants';
 import { createEmptyBoard, getRandomPiece, isValidMove } from './utils';
 
 // Helper function to create a deep copy of the board or piece
@@ -23,7 +23,7 @@ const PiecePreview: React.FC<PiecePreviewProps> = ({ title, piece }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // FIX: Clear the canvas completely before any drawing.
+    // Clear the canvas completely before any drawing.
     ctx.clearRect(0, 0, size, size);
 
     // Draw background
@@ -33,19 +33,39 @@ const PiecePreview: React.FC<PiecePreviewProps> = ({ title, piece }) => {
     if (piece) {
       ctx.fillStyle = COLORS[piece.colorIndex] || '#fff';
       const shape = piece.shape;
-      const shapeSize = shape.length;
-      const offsetX = (size - shapeSize * BLOCK_SIZE) / 2;
-      const offsetY = (size - shapeSize * BLOCK_SIZE) / 2;
-
-      for (let y = 0; y < shapeSize; y++) {
-        for (let x = 0; x < shapeSize; x++) {
+      
+      // Calculate the bounding box of the piece to center it properly
+      let minX = shape[0].length, maxX = -1, minY = shape.length, maxY = -1;
+      let hasBlocks = false;
+      for (let y = 0; y < shape.length; y++) {
+        for (let x = 0; x < shape[y].length; x++) {
           if (shape[y][x]) {
-            ctx.fillRect(
-              offsetX + x * BLOCK_SIZE,
-              offsetY + y * BLOCK_SIZE,
-              BLOCK_SIZE,
-              BLOCK_SIZE
-            );
+            hasBlocks = true;
+            minX = Math.min(minX, x);
+            maxX = Math.max(maxX, x);
+            minY = Math.min(minY, y);
+            maxY = Math.max(maxY, y);
+          }
+        }
+      }
+
+      if (hasBlocks) {
+        const pieceWidth = (maxX - minX + 1) * BLOCK_SIZE;
+        const pieceHeight = (maxY - minY + 1) * BLOCK_SIZE;
+
+        const offsetX = (size - pieceWidth) / 2;
+        const offsetY = (size - pieceHeight) / 2;
+
+        for (let y = minY; y <= maxY; y++) {
+          for (let x = minX; x <= maxX; x++) {
+            if (shape[y][x]) {
+              ctx.fillRect(
+                offsetX + (x - minX) * BLOCK_SIZE,
+                offsetY + (y - minY) * BLOCK_SIZE,
+                BLOCK_SIZE,
+                BLOCK_SIZE
+              );
+            }
           }
         }
       }
@@ -53,7 +73,7 @@ const PiecePreview: React.FC<PiecePreviewProps> = ({ title, piece }) => {
   }, [piece, size]);
 
   return (
-    <div className="bg-slate-900/60 backdrop-blur-sm border border-sky-800 p-4 rounded-xl">
+    <div className="bg-slate-900/60 backdrop-blur-sm border border-sky-800 p-4 rounded-xl flex flex-col items-center">
       <h3 className="text-md font-bold mb-2 text-slate-300 text-center uppercase tracking-wider">{title}</h3>
       <canvas ref={canvasRef} width={size} height={size} className="rounded-md" />
     </div>
@@ -174,7 +194,7 @@ const ColoredTitle: React.FC<{ text: string }> = React.memo(({ text }) => {
 const TitleDecorator: React.FC = React.memo(() => {
   const SQUARES_COUNT = 9;
   // Memoize the random colors so they don't change on every re-render
-  const colors = React.useMemo(() => {
+  const colors = useMemo(() => {
     const availableColors = COLORS.slice(1).filter(c => c !== null) as string[];
     return Array.from({ length: SQUARES_COUNT }, () =>
       availableColors[Math.floor(Math.random() * availableColors.length)]
@@ -208,7 +228,6 @@ const App: React.FC = () => {
   const [player, setPlayer] = useState<Player>(() => ({
     piece: getRandomPiece(),
     nextPiece: getRandomPiece(),
-    holdPiece: null,
     board: createEmptyBoard(),
     score: 0,
     lines: 0,
@@ -217,7 +236,6 @@ const App: React.FC = () => {
   const [gameState, setGameState] = useState<GameState>(GameState.Welcome);
   const [showInstructions, setShowInstructions] = useState(false);
   const [showRestartConfirm, setShowRestartConfirm] = useState(false);
-  const [canHold, setCanHold] = useState(true);
   const [highScore, setHighScore] = useState(0);
 
   const gameLoopRef = useRef<number | null>(null);
@@ -245,13 +263,11 @@ const App: React.FC = () => {
     setPlayer({
       piece: getRandomPiece(),
       nextPiece: getRandomPiece(),
-      holdPiece: null,
       board: createEmptyBoard(),
       score: 0,
       lines: 0,
       level: 0,
     });
-    setCanHold(true);
   }, []);
   
   const startGame = useCallback(() => {
@@ -280,7 +296,6 @@ const App: React.FC = () => {
         const rotated = clockwise ? rotate(clonedPiece) : rotate(rotate(rotate(clonedPiece)));
 
         // Wall kick logic
-        let pos = 0;
         if (isValidMove(rotated, prev.board)) {
             return { ...prev, piece: rotated };
         }
@@ -367,7 +382,6 @@ const App: React.FC = () => {
         return {...prev, board: newBoard, score: prev.score + scoreToAdd, lines: newLines, level: newLevel};
       }
       
-      setCanHold(true);
       return {
         ...prev,
         board: newBoard,
@@ -427,7 +441,6 @@ const App: React.FC = () => {
                 return {...prev, board: newBoard, score: prev.score + scoreToAdd, lines: newLines, level: newLevel};
             }
 
-            setCanHold(true);
             return {
                 ...prev,
                 board: newBoard,
@@ -440,37 +453,6 @@ const App: React.FC = () => {
         }
     });
 }, []);
-
-
-  const handleHold = useCallback(() => {
-    if (gameState !== GameState.Playing || !canHold) return;
-
-    setPlayer(prev => {
-        const newHoldPiece = prev.piece;
-        let newCurrentPiece: Piece;
-
-        if (prev.holdPiece) {
-            newCurrentPiece = {
-                ...prev.holdPiece,
-                x: Math.floor(COLS / 2) - Math.floor(prev.holdPiece.shape[0].length / 2),
-                y: 0,
-            };
-        } else {
-            newCurrentPiece = prev.nextPiece;
-        }
-
-        if (isValidMove(newCurrentPiece, prev.board)) {
-            setCanHold(false);
-            return {
-                ...prev,
-                piece: newCurrentPiece,
-                holdPiece: { ...newHoldPiece, shape: SHAPES[newHoldPiece.colorIndex - 1] }, // reset rotation
-                nextPiece: prev.holdPiece ? prev.nextPiece : getRandomPiece(),
-            };
-        }
-        return prev;
-    });
-  }, [gameState, canHold]);
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     const key = e.key.toLowerCase();
@@ -499,9 +481,8 @@ const App: React.FC = () => {
       case KEY.X: handleRotation(); break;
       case KEY.Z: handleRotation(false); break;
       case KEY.SPACE: hardDrop(); break;
-      case KEY.C: handleHold(); break;
     }
-  }, [gameState, showInstructions, playerMove, drop, handleRotation, hardDrop, handleHold]);
+  }, [gameState, showInstructions, playerMove, drop, handleRotation, hardDrop]);
 
   const handleRestartClick = useCallback(() => {
     if (gameState === GameState.Playing || gameState === GameState.Paused) {
@@ -545,7 +526,7 @@ const App: React.FC = () => {
     }
   }, [showInstructions, gameState]);
 
-  const ghostPiece = React.useMemo(() => {
+  const ghostPiece = useMemo(() => {
     if (gameState !== GameState.Playing) return player.piece;
     let ghost = deepClone(player.piece);
     while (isValidMove(ghost, player.board)) {
@@ -596,10 +577,6 @@ const App: React.FC = () => {
     if (Math.abs(dx) < tapThreshold && Math.abs(dy) < tapThreshold) {
       handleRotation();
     }
-    // Swipe up to hold
-    else if (dy < -swipeThreshold && Math.abs(dy) > Math.abs(dx)) {
-        handleHold();
-    }
     // Swipe down to hard drop
     else if (dy > swipeThreshold && Math.abs(dy) > Math.abs(dx)) {
         const velocity = dy / duration;
@@ -610,7 +587,7 @@ const App: React.FC = () => {
     
     touchStartRef.current = null;
     touchLastPosRef.current = null;
-  }, [gameState, handleRotation, hardDrop, handleHold]);
+  }, [gameState, handleRotation, hardDrop]);
 
   const StatBox: React.FC<{ label: string; value: string | number }> = ({ label, value }) => (
     <div className="bg-slate-900/60 backdrop-blur-sm border border-sky-800 p-4 rounded-xl text-center">
@@ -639,12 +616,7 @@ const App: React.FC = () => {
       </header>
       
       <main className="flex-grow flex items-center justify-center p-2 sm:p-4">
-        <div className="grid grid-cols-1 lg:grid-cols-[auto,1fr,auto] gap-6 lg:gap-10 items-start">
-            <div className="hidden lg:flex flex-col gap-6">
-                <PiecePreview title="Hold" piece={player.holdPiece} />
-                 <button onClick={handleHold} className="w-full bg-slate-900/60 border border-sky-800 text-sky-400 font-bold rounded-xl py-3 active:bg-sky-500 active:text-white transition-colors duration-150">HOLD (C)</button>
-            </div>
-
+        <div className="grid grid-cols-1 lg:grid-cols-[auto,auto] gap-6 lg:gap-10 items-center">
             <div className="relative">
                 {showInstructions && (
                     <Modal title={<span className="font-display tracking-wide">How to Play</span>}>
@@ -656,7 +628,6 @@ const App: React.FC = () => {
                                     <ControlRow control="Swipe Left/Right" action="Move Piece" />
                                     <ControlRow control="Drag Down" action="Soft Drop" />
                                     <ControlRow control="Flick Down" action="Hard Drop" />
-                                    <ControlRow control="Swipe Up" action="Hold Piece" />
                                 </div>
                             </div>
                             <div>
@@ -667,7 +638,6 @@ const App: React.FC = () => {
                                     <ControlRow control={<>&uarr; / X</>} action="Rotate Clockwise" />
                                     <ControlRow control="Z" action="Rotate Counter-Clockwise" />
                                     <ControlRow control="Space" action="Hard Drop" />
-                                    <ControlRow control="C" action="Hold Piece" />
                                     <ControlRow control="P" action="Pause / Resume" />
                                 </div>
                             </div>
